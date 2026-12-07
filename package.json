@@ -1,0 +1,17 @@
+{
+  "name": "chesapeake-tides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "build:data": "python3 scripts/build_data.py",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app.js tides.js tides.test.js"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.11",
+    "eslint": "^9.39.1",
+    "typescript": "^5.9.3"
+  }
+}
