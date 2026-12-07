@@ -4,133 +4,93 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Explore 26 years of high water at four Chesapeake tide gauges.">
-    <meta name="theme-color" content="#f5f6f2">
     <title>When the Bay crosses the line</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <a href="#explore" class="skip">Skip to visualization</a>
-    <header class="masthead">
-      <div class="wrap masthead-inner">
-        <a class="wordmark" href="./"><span class="gauge" aria-hidden="true"></span>Chesapeake tides</a>
-        <nav aria-label="Project"><a href="#explore">Explore</a><a href="#method">Data &amp; methods</a></nav>
-      </div>
-    </header>
     <main>
-      <section class="hero wrap" aria-labelledby="title">
-        <div class="hero-copy">
-          <p class="eyebrow">Chesapeake Bay watershed <span aria-hidden="true">/</span> 2000–2025</p>
-          <h1 id="title">When the Bay<br>crosses the line</h1>
-          <p class="intro">One exceptional tide can define a year. So can a series of smaller floods. Explore what 26 years of water levels reveal at four Chesapeake tide gauges.</p>
-          <div class="gauges">
-            <p id="station-label">Choose a tide gauge</p>
-            <div id="stations" role="group" aria-labelledby="station-label"></div>
-          </div>
-          <p id="loading" role="status">Loading NOAA observations…</p>
-          <noscript>Enable JavaScript to explore the tide gauge data.</noscript>
-        </div>
-        <figure class="locator">
-          <div id="map" class="map"></div>
+      <h1>When the Bay crosses the line</h1>
+      <p>Explore how often water at four Chesapeake tide gauges reached flood levels from 2000 to 2025, and how high it rose on individual days.</p>
+      <nav aria-label="On this page">
+        <a href="#explore">Explore the data</a>
+        <a href="#method">Data and methods</a>
+      </nav>
+
+      <section id="explore" aria-labelledby="gauge-title">
+        <h2 id="gauge-title">Choose a tide gauge</h2>
+        <div id="stations" class="controls" role="group" aria-labelledby="gauge-title"></div>
+        <p id="loading" role="status">Loading NOAA observations…</p>
+        <noscript>Enable JavaScript to explore the tide gauge data.</noscript>
+        <figure>
+          <div id="map"></div>
           <figcaption>Four NOAA gauges in the Chesapeake watershed</figcaption>
         </figure>
       </section>
 
-      <div id="explore" hidden>
-        <section class="overview" aria-labelledby="annual-title">
-          <div class="wrap">
-            <div class="annual-head">
-              <div>
-                <p class="eyebrow" id="station-context"></p>
-                <h2 id="annual-title">Days at flood level</h2>
-                <p>Choose a threshold and select a year to see which days reached it.</p>
-              </div>
-              <div class="filters">
-                <span id="threshold-label">NOAA flood threshold</span>
-                <div id="thresholds" role="group" aria-labelledby="threshold-label"></div>
-              </div>
-            </div>
-            <div class="annual-panel">
-              <div class="annual-summary">
-                <div id="year-summary" role="status" aria-atomic="true"></div>
-                <div class="year-jumps">
-                  <button id="story-isabel" type="button">Hurricane Isabel, 2003</button>
-                  <button id="story-january" type="button">January high water, 2024</button>
-                </div>
-              </div>
-              <div class="annual-chart">
-                <span class="axis-name">Days</span>
-                <div class="y-axis" id="y-axis" aria-hidden="true"></div>
-                <div class="year-grid" id="year-grid" aria-hidden="true"></div>
-                <div id="years" class="years" role="group" aria-label="Select a year. Use the arrow keys to move between years."></div>
-                <div id="year-labels" class="year-labels" aria-hidden="true"></div>
-              </div>
-              <p class="chart-note"><span class="gap-sample" aria-hidden="true"></span> Incomplete years show the measured count. The chart uses the same scale across gauges for each threshold.</p>
-            </div>
+      <div id="charts" hidden>
+        <section aria-labelledby="annual-title">
+          <h2 id="annual-title">Days at flood level</h2>
+          <p id="station-context"></p>
+          <p id="threshold-label">Choose a NOAA flood threshold, then select a year in the chart.</p>
+          <div id="thresholds" class="controls" role="group" aria-labelledby="threshold-label"></div>
+          <p id="year-summary" role="status" aria-atomic="true"></p>
+          <div id="annual-chart">
+            <span class="axis-name">Days</span>
+            <div id="y-axis" aria-hidden="true"></div>
+            <div id="years" role="group" aria-label="Select a year. Use the arrow keys to move between years."></div>
+            <div id="year-labels" aria-hidden="true"></div>
+          </div>
+          <p><span class="swatch missing" aria-hidden="true"></span> Striped bars mark incomplete years and show the count from available data. The scale stays the same across gauges for each threshold.</p>
+          <div class="controls">
+            <button id="story-isabel" type="button">Hurricane Isabel, 2003</button>
+            <button id="story-january" type="button">January high water, 2024</button>
           </div>
         </section>
 
-        <section class="daily wrap" aria-labelledby="daily-title">
-          <div class="daily-head">
-            <div>
-              <p id="daily-context" class="eyebrow"></p>
-              <h2 id="daily-title"></h2>
-              <p id="daily-lead"></p>
-            </div>
-            <div class="legend" aria-label="Calendar legend">
-              <span><i class="swatch below" aria-hidden="true"></i> Below threshold</span>
-              <span><i class="swatch near" aria-hidden="true"></i> Within 0.5 ft</span>
-              <span><i class="swatch reached" aria-hidden="true"></i> Reached threshold</span>
-              <span><i class="swatch missing" aria-hidden="true"></i> Incomplete day</span>
-            </div>
+        <section aria-labelledby="daily-title">
+          <h2 id="daily-title"></h2>
+          <p id="daily-context"></p>
+          <p id="daily-lead"></p>
+          <ul class="legend">
+            <li><span class="swatch below" aria-hidden="true"></span> More than 0.5 ft below</li>
+            <li><span class="swatch near" aria-hidden="true"></span> Up to 0.5 ft below</li>
+            <li><span class="swatch reached" aria-hidden="true"></span> At or above threshold</li>
+            <li><span class="swatch missing" aria-hidden="true"></span> Incomplete day</li>
+          </ul>
+          <div class="controls">
+            <label for="date">Explore a date</label>
+            <input id="date" type="date" min="2000-01-01" max="2025-12-31">
+            <button id="previous" type="button">Previous day</button>
+            <button id="next" type="button">Next day</button>
           </div>
-          <div class="daily-layout">
-            <div class="calendar-area">
-              <div id="calendar-selection" aria-hidden="true"></div>
-              <div id="calendar" class="calendar" role="group" aria-label="Daily peaks. Use the arrow keys to move between days."></div>
-            </div>
-            <aside class="day-panel" aria-label="Selected day">
-              <div class="day-navigation">
-                <button id="previous" type="button" aria-label="Previous day">‹</button>
-                <label for="date">Explore a date</label>
-                <button id="next" type="button" aria-label="Next day">›</button>
-              </div>
-              <input id="date" type="date" min="2000-01-01" max="2025-12-31">
-              <div id="day-summary" role="status" aria-atomic="true"></div>
-              <div id="week"></div>
-            </aside>
+          <div>
+            <p id="day-summary" role="status" aria-atomic="true"></p>
+            <div id="calendar" role="group" aria-label="Daily peaks. Use the arrow keys to move between days."></div>
           </div>
+          <div id="week"></div>
         </section>
       </div>
 
-      <section class="methods" id="method" aria-labelledby="methods-title">
-        <div class="wrap methods-inner">
-          <div>
-            <h2 id="methods-title">Data &amp; methods</h2>
-            <p>CMSC 471 · Assignment 3<br>Leia Spagnola, Matthew Wlazlo, and Bhavesh Thapar</p>
-          </div>
-          <div class="method-copy">
-            <h3>What counts as a day at flood level?</h3>
-            <p>We take the highest of 24 verified hourly readings in local standard time. A day counts if that peak meets or exceeds the selected NOAA National Ocean Service threshold. We exclude days with an incomplete set of readings. A short-lived peak between measurements can be missed.</p>
-            <h3>Where is zero?</h3>
-            <p>Each gauge uses its own mean higher high water (MHHW), the average of the higher daily high tides over 1983–2001. We express all three thresholds relative to that local reference. The thresholds describe water levels at the gauge. Street flooding depends on local elevation, drainage, and conditions.</p>
-            <h3>Sources and credits</h3>
-            <p>Water levels, station coordinates, and thresholds from NOAA CO-OPS. The locator map uses U.S. Census Bureau cartographic boundaries distributed by US Atlas. The interaction follows Ben Shneiderman’s overview-first approach to details on demand.</p>
-            <ul class="source-links">
-              <li><a href="https://api.tidesandcurrents.noaa.gov/api/prod/">NOAA observations API</a></li>
-              <li><a href="https://api.tidesandcurrents.noaa.gov/mdapi/prod/">NOAA metadata API</a></li>
-              <li><a href="https://tidesandcurrents.noaa.gov/inundationdb_info.html">NOAA flood threshold definitions</a></li>
-              <li><a href="https://github.com/topojson/us-atlas#states-10mjson">US Atlas boundaries</a></li>
-              <li><a href="https://doi.org/10.1109/VL.1996.545307">Shneiderman (1996)</a></li>
-              <li><a href="https://www.nhc.noaa.gov/data/tcr/AL132003_Isabel.pdf">NOAA on Hurricane Isabel</a></li>
-              <li><a href="https://github.com/BhaveshThapar/cmsc471-assignment-3">Source code and running instructions</a></li>
-            </ul>
-            <p id="coverage"></p>
-          </div>
-        </div>
+      <section id="method" aria-labelledby="methods-title">
+        <h2 id="methods-title">Data and methods</h2>
+        <p>CMSC 471 · Assignment 3<br>Leia Spagnola, Matthew Wlazlo, and Bhavesh Thapar</p>
+        <h3>What counts as a day at flood level?</h3>
+        <p>We take the highest of 24 verified hourly readings in local standard time. A day counts if that peak meets or exceeds the selected NOAA National Ocean Service threshold. We exclude days with incomplete readings. A short-lived peak between measurements can be missed.</p>
+        <h3>Where is zero?</h3>
+        <p>Each gauge uses its own mean higher high water (MHHW), the average of the higher daily high tides over 1983–2001. We express all three thresholds relative to that local reference. Street flooding depends on local elevation, drainage, and conditions.</p>
+        <p id="coverage"></p>
+        <h3>Sources and credits</h3>
+        <p>NOAA CO-OPS supplied water levels, station coordinates, and thresholds. The locator map uses U.S. Census Bureau cartographic boundaries distributed by US Atlas. The interaction follows Ben Shneiderman’s overview-first approach to details on demand.</p>
+        <ul>
+          <li><a href="https://api.tidesandcurrents.noaa.gov/api/prod/">NOAA observations API</a></li>
+          <li><a href="https://api.tidesandcurrents.noaa.gov/mdapi/prod/">NOAA metadata API</a></li>
+          <li><a href="https://tidesandcurrents.noaa.gov/inundationdb_info.html">NOAA flood threshold definitions</a></li>
+          <li><a href="https://github.com/topojson/us-atlas#states-10mjson">US Atlas boundaries</a></li>
+          <li><a href="https://doi.org/10.1109/VL.1996.545307">Shneiderman (1996)</a></li>
+          <li><a href="https://www.nhc.noaa.gov/data/tcr/AL132003_Isabel.pdf">NOAA on Hurricane Isabel</a></li>
+          <li><a href="https://github.com/BhaveshThapar/cmsc471-assignment-3">Source code and running instructions</a></li>
+        </ul>
       </section>
     </main>
   </body>

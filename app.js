@@ -47,6 +47,8 @@ function init(data) {
   const stationControls = element("stations");
   const thresholdControls = element("thresholds");
   const yearControls = element("years");
+  const yearLabels = element("year-labels");
+  element("annual-chart").style.setProperty("--year-count", String(years.length));
   const calendar = element("calendar");
   const map = element("map");
   const dateNode = element("date");
@@ -79,11 +81,10 @@ function init(data) {
   map.innerHTML = `<svg viewBox="-65 91 720 600" role="img" aria-label="Map of tide gauges in Baltimore, Annapolis, Washington DC, and Sewells Point, Virginia.">
     <rect x="-65" y="91" width="720" height="600" class="map-water"/>
     <g class="map-land">${data.coastlines.map((path) => `<path d="${path}"/>`).join("")}</g>
-    <text class="map-region" x="8" y="365">VIRGINIA</text>
-    <text class="map-region" x="344" y="134">MARYLAND</text>
-    <text class="map-water-label" x="465" y="538">Atlantic</text>
-    <text class="map-water-label" x="479" y="566">Ocean</text>
-    <text class="map-bay-label" x="221" y="405" transform="rotate(77 221 405)">Chesapeake Bay</text>
+    <text class="map-label" x="8" y="365">Virginia</text>
+    <text class="map-label" x="344" y="134">Maryland</text>
+    <text class="map-label" x="465" y="538">Atlantic Ocean</text>
+    <text class="map-label" x="221" y="405" transform="rotate(77 221 405)">Chesapeake Bay</text>
     ${mapMarkup}
   </svg>`;
   stationControls.innerHTML = data.stations.map((station, index) =>
@@ -103,7 +104,7 @@ function init(data) {
       : "Complete daily coverage";
     element("station-context").textContent = `${station.name} / NOAA ${station.id}`;
     element("year-summary").innerHTML = `<strong>${dayCount(summary.count)}</strong>
-      <p>at or above <b>${level}</b> flood level in <b>${year}</b><br><small>${description}</small></p>`;
+      at or above ${level} flood level in ${year}. ${description}.`;
 
     for (const button of stationControls.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(Number(button.dataset.station) === stationIndex));
@@ -116,8 +117,6 @@ function init(data) {
       const amount = button.querySelector("span");
       if (amount) amount.textContent = `${feet(station.thresholds[levels[index]])} ft`;
     }
-    yearControls.style.setProperty("--year-count", String(years.length));
-    element("year-labels").style.setProperty("--year-count", String(years.length));
     element("y-axis").innerHTML = [4, 3, 2, 1, 0].map((tick) =>
       `<span style="--from-top:${(4 - tick) * 25}%">${tick * step}</span>`,
     ).join("");
@@ -131,7 +130,7 @@ function init(data) {
       </button>`;
     }).join("");
     const ticks = new Set([2000, 2005, 2010, 2015, 2020, 2025]);
-    element("year-labels").innerHTML = years.map((value, index) =>
+    yearLabels.innerHTML = years.map((value, index) =>
       ticks.has(value) ? `<span style="grid-column:${index + 1}">${value}</span>` : "",
     ).join("");
   }
@@ -214,12 +213,7 @@ function init(data) {
     dateInput.value = date.toISOString().slice(0, 10);
     previous.disabled = date.getTime() <= start.getTime();
     next.disabled = date.getTime() >= end.getTime();
-    const verdict = reading === null ? "Incomplete hourly record" : thresholdDistance(reading, threshold);
-    element("calendar-selection").textContent = `${dateLabel(date)} · ${dayDetail(reading, threshold)}`;
-    element("day-summary").innerHTML = `<h3>${dateLabel(date)}</h3>
-      <strong class="${category(reading, threshold)}">${reading === null ? "—" : `${feet(reading)} <small>ft</small>`}</strong>
-      ${reading === null ? "" : "<p>relative to local MHHW</p>"}
-      <p class="verdict">${titleCase(verdict)}</p>`;
+    element("day-summary").innerHTML = `<strong>${dateLabel(date)}</strong> · ${dayDetail(reading, threshold)}`;
     renderWeek(date, threshold);
   }
 
@@ -326,7 +320,7 @@ function init(data) {
   element("coverage").textContent = `The snapshot contains ${data.sourceReadings.toLocaleString("en-US")} verified hourly readings. ${incomplete.toLocaleString("en-US")} station-days have incomplete coverage.`;
   renderAll();
   element("loading").hidden = true;
-  element("explore").hidden = false;
+  element("charts").hidden = false;
 }
 
 try {
