@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { axisStep, category, dateIndex, dayAt, summarize } from "./tides.js";
 import raw from "./data/chesapeake.json" with { type: "json" };
+import isabel from "./data/isabel.json" with { type: "json" };
 
 /** @type {import("./tides.js").Dataset} */
 const data = /** @type {import("./tides.js").Dataset} */ (raw);
@@ -33,6 +34,27 @@ describe("daily aggregation", () => {
 });
 
 describe("published dataset", () => {
+  test("aligns Isabel's hourly series with the flood threshold and historical calendar", () => {
+    const station = data.stations.find(({ id }) => id === isabel.stationId);
+    if (!station) throw new Error("Missing Isabel gauge");
+    const { minor } = station.thresholds;
+    expect(isabel.start).toBe("2003-09-18");
+    expect(isabel.observed).toHaveLength(72);
+    expect(isabel.predicted).toHaveLength(72);
+    expect([...isabel.observed, ...isabel.predicted].every(Number.isInteger)).toBe(true);
+    expect(Math.max(...isabel.predicted)).toBeLessThan(minor);
+    expect(isabel.observed.findIndex((level) => level >= minor)).toBe(21);
+    expect(isabel.observed[21]).toBe(2060);
+    expect(isabel.predicted[21]).toBe(10);
+    expect(isabel.observed[31]).toBe(Math.max(...isabel.observed));
+    expect(isabel.observed[31] - isabel.predicted[31]).toBe(6155);
+    const firstDay = dateIndex(new Date(`${isabel.start}T00:00:00Z`));
+    for (let day = 0; day < 3; day++) {
+      const hours = isabel.observed.slice(day * 24, (day + 1) * 24);
+      expect(station.years[2003][firstDay + day]).toBe(Math.max(...hours));
+    }
+  });
+
   test("covers four stations and 26 correctly sized calendar years", () => {
     let dailySlots = 0;
     let incomplete = 0;

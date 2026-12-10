@@ -1,6 +1,6 @@
 export default [
   {
-    files: ["app.js", "tides.js", "tides.test.js"],
+    files: ["app.js", "isabel.js", "tides.js", "tides.test.js"],
     languageOptions: {
       globals: {
         console: "readonly",

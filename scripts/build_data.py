@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import time
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time as clock_time, timedelta, timezone
 from decimal import Decimal
 from io import StringIO
 from pathlib import Path
+from typing import Literal
 from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
@@ -51,29 +54,41 @@ def millifeet(raw: str | float) -> int:
     return int(scaled)
 
 
+def hourly_rows(
+    station_id: str,
+    first: date,
+    last: date,
+    product: Literal["hourly_height", "predictions"] = "hourly_height",
+) -> Iterator[list[str]]:
+    params = {
+        "begin_date": first.strftime("%Y%m%d"),
+        "end_date": last.strftime("%Y%m%d"),
+        "station": station_id,
+        "product": product,
+        "datum": "MHHW",
+        "time_zone": "lst",
+        "units": "english",
+        "format": "csv",
+        "application": "cmsc471_tide_explainer",
+    }
+    value_header = "Water Level"
+    if product == "predictions":
+        params["interval"] = "h"
+        value_header = "Prediction"
+    reader = csv.reader(StringIO(download(f"{OBSERVATIONS}?{urlencode(params)}")))
+    if [field.strip() for field in next(reader, [])][:2] != ["Date Time", value_header]:
+        raise ValueError(
+            f"Unexpected NOAA {product} CSV for {station_id}, {first}–{last}"
+        )
+    return reader
+
+
 def load_year(job: tuple[str, int]) -> tuple[str, int, int, list[int | None]]:
     station_id, year = job
-    query = urlencode(
-        {
-            "begin_date": f"{year}0101",
-            "end_date": f"{year}1231",
-            "station": station_id,
-            "product": "hourly_height",
-            "datum": "MHHW",
-            "time_zone": "lst",
-            "units": "english",
-            "format": "csv",
-            "application": "cmsc471_tide_explainer",
-        }
-    )
-    reader = csv.reader(StringIO(download(f"{OBSERVATIONS}?{query}")))
-    if [field.strip() for field in next(reader)][:2] != ["Date Time", "Water Level"]:
-        raise ValueError(f"Unexpected hourly CSV for {job}")
-
     first = date(year, 1, 1)
     length = (date(year + 1, 1, 1) - first).days
     days: list[dict[int, int]] = [{} for _ in range(length)]
-    for timestamp, height, *_ in reader:
+    for timestamp, height, *_ in hourly_rows(station_id, first, date(year, 12, 31)):
         if height.strip():
             hour = datetime.fromisoformat(timestamp)
             index = (hour.date() - first).days
@@ -83,6 +98,32 @@ def load_year(job: tuple[str, int]) -> tuple[str, int, int, list[int | None]]:
 
     maximums = [max(day.values()) if len(day) == 24 else None for day in days]
     return station_id, year, sum(map(len, days)), maximums
+
+
+def build_isabel() -> None:
+    station_id = "8575512"
+    first, last = date(2003, 9, 18), date(2003, 9, 20)
+    midnight = datetime.combine(first, clock_time.min)
+    count = 24 * ((last - first).days + 1)
+    series: dict[str, list[int]] = {}
+    for key, product in (("observed", "hourly_height"), ("predicted", "predictions")):
+        values = []
+        for index, (timestamp, height, *_) in enumerate(
+            hourly_rows(station_id, first, last, product),
+        ):
+            if datetime.fromisoformat(timestamp) != midnight + timedelta(hours=index):
+                raise ValueError(f"Unexpected Isabel {key} timestamp: {timestamp}")
+            values.append(millifeet(height))
+        if len(values) != count:
+            raise ValueError(
+                f"Expected {count} Isabel {key} readings, got {len(values)}"
+            )
+        series[key] = values
+
+    data = {"stationId": station_id, "start": first.isoformat(), **series}
+    path = ROOT / "data" / "isabel.json"
+    path.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"Wrote {path.name} with {count} paired hourly values.")
 
 
 def project(lon: float, lat: float) -> tuple[float, float]:
@@ -175,4 +216,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--isabel", action="store_true", help="Refresh only the Isabel data"
+    )
+    if parser.parse_args().isabel:
+        build_isabel()
+    else:
+        main()

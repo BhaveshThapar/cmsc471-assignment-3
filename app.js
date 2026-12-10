@@ -1,4 +1,5 @@
 import { axisStep, category, dateIndex, dateLabel, dayAt, dayMs, feet, levels, summarize } from "./tides.js";
+import { initIsabel } from "./isabel.js";
 
 /** @param {string} id */
 function element(id) {
@@ -263,12 +264,14 @@ function init(data) {
     renderAll();
   }
 
-  /** @param {number} year @param {number} month @param {number} day */
-  function jump(year, month, day) {
-    state.stationIndex = 1;
+  /** @param {string} stationId @param {Date} date */
+  function jump(stationId, date) {
+    const index = data.stations.findIndex(({ id }) => id === stationId);
+    if (index < 0) return;
+    state.stationIndex = index;
     state.levelIndex = 0;
-    state.year = year;
-    state.day = dateIndex(new Date(Date.UTC(year, month - 1, day)));
+    state.year = date.getUTCFullYear();
+    state.day = Math.floor(dateIndex(date));
     renderAll();
   }
 
@@ -312,8 +315,8 @@ function init(data) {
   previous.addEventListener("click", () => selectDate(dayAt(state.year, state.day - 1)));
   next.addEventListener("click", () => selectDate(dayAt(state.year, state.day + 1)));
   dateInput.addEventListener("change", () => selectDate(new Date(`${dateInput.value}T00:00:00Z`)));
-  element("story-isabel").addEventListener("click", () => jump(2003, 9, 19));
-  element("story-january").addEventListener("click", () => jump(2024, 1, 10));
+  element("story-isabel").addEventListener("click", () => jump("8575512", new Date(Date.UTC(2003, 8, 19))));
+  element("story-january").addEventListener("click", () => jump("8575512", new Date(Date.UTC(2024, 0, 10))));
 
   const incomplete = annual.flatMap((station) => station[0])
     .reduce((sum, year) => sum + year.gaps, 0);
@@ -321,6 +324,7 @@ function init(data) {
   renderAll();
   element("loading").hidden = true;
   element("charts").hidden = false;
+  void initIsabel(data.stations, jump);
 }
 
 try {

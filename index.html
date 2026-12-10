@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="Explore 26 years of high water at four Chesapeake tide gauges.">
+    <meta name="description" content="See how Hurricane Isabel pushed water past flood level in Annapolis, then explore 26 years of Chesapeake tide gauge records.">
     <title>When the Bay crosses the line</title>
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="app.js"></script>
@@ -11,11 +11,40 @@
   <body>
     <main>
       <h1>When the Bay crosses the line</h1>
-      <p>Explore how often water at four Chesapeake tide gauges reached flood levels from 2000 to 2025, and how high it rose on individual days.</p>
+      <p>Follow Hurricane Isabel as water rose past flood level in Annapolis. Then explore how often water reaches flood levels at four Chesapeake tide gauges.</p>
       <nav aria-label="On this page">
-        <a href="#explore">Explore the data</a>
+        <a href="#isabel">Hurricane Isabel</a>
+        <a href="#explore">Explore the flood record</a>
         <a href="#method">Data and methods</a>
       </nav>
+
+      <section id="isabel" aria-labelledby="isabel-title">
+        <h2 id="isabel-title">How did Isabel push Annapolis past flood level?</h2>
+        <p>The predicted tide follows the pull of the Moon and Sun. During Isabel, strong winds pushed water up the Chesapeake Bay. That buildup, called storm surge, raised the water far above the predicted tide.</p>
+        <p id="isabel-loading" role="status">Loading hourly tide data…</p>
+        <div id="isabel-story" hidden>
+          <figure>
+            <figcaption>Annapolis, September 18–20, 2003 · Feet relative to mean higher high water</figcaption>
+            <ul class="legend isabel-legend">
+              <li><span class="isabel-key isabel-observed" aria-hidden="true"></span> Observed water level</li>
+              <li><span class="isabel-key isabel-predicted" aria-hidden="true"></span> Predicted tide</li>
+              <li><span class="isabel-key isabel-threshold" aria-hidden="true"></span> <span id="isabel-threshold"></span></li>
+            </ul>
+            <div id="isabel-plot"></div>
+            <p class="isabel-note">The predicted tide stays below the line. Shading marks where the observed water reached it.</p>
+          </figure>
+          <div class="controls" role="group" aria-label="Key moments in Hurricane Isabel">
+            <button type="button" id="isabel-before">Before crossing</button>
+            <button type="button" id="isabel-crossing">First crossing</button>
+            <button type="button" id="isabel-peak">Peak water</button>
+          </div>
+          <label for="isabel-hour">Explore by hour (Eastern Standard Time)</label>
+          <input type="range" id="isabel-hour" min="0" step="1">
+          <p id="isabel-reading" role="status" aria-atomic="true"></p>
+          <p><a href="#daily-title" id="isabel-calendar">See Isabel’s peak day in the flood calendar</a></p>
+        </div>
+        <p class="isabel-source">Hourly data from <a href="https://api.tidesandcurrents.noaa.gov/api/prod/">NOAA CO-OPS</a>. The <a href="https://www.nhc.noaa.gov/data/tcr/AL132003_Isabel.pdf">National Hurricane Center report</a> documents storm surge near Annapolis.</p>
+      </section>
 
       <section id="explore" aria-labelledby="gauge-title">
         <h2 id="gauge-title">Choose a tide gauge</h2>
@@ -49,7 +78,7 @@
         </section>
 
         <section aria-labelledby="daily-title">
-          <h2 id="daily-title"></h2>
+          <h2 id="daily-title" tabindex="-1"></h2>
           <p id="daily-context"></p>
           <p id="daily-lead"></p>
           <ul class="legend">
@@ -81,7 +110,7 @@
         <p>Each gauge uses its own mean higher high water (MHHW), the average of the higher daily high tides over 1983–2001. We express all three thresholds relative to that local reference. Street flooding depends on local elevation, drainage, and conditions.</p>
         <p id="coverage"></p>
         <h3>Sources and credits</h3>
-        <p>NOAA CO-OPS supplied water levels, station coordinates, and thresholds. The locator map uses U.S. Census Bureau cartographic boundaries distributed by US Atlas. The interaction follows Ben Shneiderman’s overview-first approach to details on demand.</p>
+        <p>NOAA CO-OPS supplied water levels, astronomical tide predictions, station coordinates, and thresholds. Isabel’s chart pairs observations and predictions by hour in Eastern Standard Time (UTC−5). Their difference also includes other effects on water level. The locator map uses U.S. Census Bureau cartographic boundaries distributed by US Atlas. The interaction follows Ben Shneiderman’s overview-first approach to details on demand.</p>
         <ul>
           <li><a href="https://api.tidesandcurrents.noaa.gov/api/prod/">NOAA observations API</a></li>
           <li><a href="https://api.tidesandcurrents.noaa.gov/mdapi/prod/">NOAA metadata API</a></li>

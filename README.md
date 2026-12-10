@@ -1,6 +1,6 @@
 # When the Bay crosses the line
 
-An interactive explanation of tide-gauge flooding in the Chesapeake Bay watershed for CMSC 471 Assignment 3. Explore 2000–2025 at four NOAA gauges, compare annual counts at three flood thresholds, and inspect individual dates in a linked calendar.
+An interactive explanation of coastal flooding in the Chesapeake Bay watershed for CMSC 471 Assignment 3. Compare predicted and observed hourly water levels during Hurricane Isabel to see how storm surge pushed Annapolis past flood level. Then explore 2000–2025 at four NOAA gauges, compare annual counts at three flood thresholds, and inspect individual dates in a linked calendar.
 
 Leia Spagnola, Matthew Wlazlo, and Bhavesh Thapar
 
@@ -31,6 +31,8 @@ The snapshot covers **898,947 hourly readings** and **37,988 station-days** acro
 
 The top-level JSON fields are the retrieval date (UTC), inclusive year bounds, source reading count, stations, and projected map paths. Each station has a NOAA ID, name, longitude and latitude, projected point, datum epoch, and three thresholds. The `years` object maps each year to an array indexed by day of year starting at zero. Each array value is an integer in thousandths of a foot above MHHW or `null` for an incomplete day. Threshold values use the same units so comparisons are exact.
 
+Run `python3 scripts/build_data.py --isabel` to refresh `data/isabel.json` from NOAA. It contains a station ID, a start date, and two arrays of 72 paired hourly values in thousandths of a foot above MHHW. The series begin at midnight Eastern Standard Time (UTC−5) on September 18, 2003. The first observed hour to reach the 1.700 ft minor threshold was 9:00 p.m. on September 18, at 2.060 ft observed and 0.010 ft predicted. The gap between the two series includes the storm's effects and any other departure from the predicted astronomical tide.
+
 | Gauge | Date | Hourly peak above MHHW | NOS minor threshold above MHHW |
 | --- | --- | ---: | ---: |
 | Annapolis (8575512) | 2003-09-19 | 5.758 ft | 1.700 ft |
@@ -42,7 +44,7 @@ An hourly sample can miss shorter peaks. Gauge thresholds describe water levels 
 
 ## Sources
 
-- Verified hourly water levels from NOAA CO-OPS. [Data API](https://api.tidesandcurrents.noaa.gov/api/prod/)
+- Verified hourly water levels and astronomical tide predictions from NOAA CO-OPS. [Data API](https://api.tidesandcurrents.noaa.gov/api/prod/)
 - Station coordinates, datum values and flood thresholds from NOAA CO-OPS. [Metadata API](https://api.tidesandcurrents.noaa.gov/mdapi/prod/) · [Flood threshold definitions](https://tidesandcurrents.noaa.gov/inundationdb_info.html)
 - Locator map from U.S. Census Bureau cartographic state boundaries distributed by US Atlas. [US Atlas 1:10m state boundaries](https://github.com/topojson/us-atlas#states-10mjson)
 - Overview-and-detail interaction inspired by Ben Shneiderman’s 1996 paper *The Eyes Have It*. [Paper](https://doi.org/10.1109/VL.1996.545307)

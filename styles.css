@@ -42,6 +42,38 @@ button { cursor: pointer; }
 
 :focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 
+#isabel-story { max-width: 620px; }
+#isabel-story figure { margin-bottom: .5rem; }
+.isabel-legend { margin: .35rem 0 0; font-size: .875rem; }
+.isabel-key {
+  display: inline-block;
+  width: 1.35em;
+  margin-right: .15em;
+  border-top: 3px solid currentColor;
+  vertical-align: .2em;
+}
+
+#isabel-plot svg { display: block; width: 100%; height: auto; }
+#isabel-plot text { fill: #444; font-size: 15px; }
+.isabel-note { margin: 0; font-size: .875rem; }
+.isabel-grid { stroke: #ddd; }
+.isabel-flood-area { fill: #f4dfda; }
+.isabel-line { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.isabel-observed { color: var(--blue); }
+.isabel-predicted { color: #464646; stroke-dasharray: 6 4; border-top-style: dashed; }
+.isabel-threshold { color: var(--red); stroke-dasharray: 2 4; border-top-style: dotted; }
+.isabel-focus { stroke: #777; }
+#isabel-cursor circle { fill: currentColor; stroke: white; stroke-dasharray: none; }
+
+#isabel-story label { display: block; margin-top: .85rem; }
+#isabel-hour { width: 100%; min-height: 2.5rem; margin: 0; accent-color: var(--blue); }
+#isabel-reading { margin-top: 0; }
+.isabel-source { font-size: .875rem; }
+
+@media (max-width: 480px) {
+  #isabel-plot text { font-size: 17px; }
+}
+
 #map { max-width: 440px; }
 #map svg, #week svg { display: block; width: 100%; height: auto; }
 
