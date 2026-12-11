@@ -96,6 +96,7 @@ function init(data) {
     const { stationIndex, levelIndex, year } = state;
     const station = data.stations[stationIndex];
     const level = levels[levelIndex];
+    const threshold = station.thresholds[level];
     const values = annual[stationIndex][levelIndex];
     const summary = values[year - data.firstYear];
     const step = steps[levelIndex];
@@ -103,7 +104,10 @@ function init(data) {
     const description = summary.gaps
       ? `${dayCount(summary.gaps)} incomplete`
       : "Complete daily coverage";
-    element("station-context").textContent = `${station.name} / NOAA ${station.id}`;
+    const stationLink = element("station-context");
+    stationLink.textContent = `${station.name} / NOAA ${station.id}`;
+    stationLink.setAttribute("href", `https://tidesandcurrents.noaa.gov/stationhome.html?id=${station.id}`);
+    element("annual-caption").textContent = `Days per year at or above the ${level} flood threshold (${feet(threshold)} ft), ${station.name}, ${data.firstYear}–${data.lastYear}`;
     element("year-summary").innerHTML = `<strong>${dayCount(summary.count)}</strong>
       at or above ${level} flood level in ${year}. ${description}.`;
 
@@ -139,11 +143,13 @@ function init(data) {
   function renderCalendar() {
     const { stationIndex, levelIndex, year } = state;
     const station = data.stations[stationIndex];
-    const threshold = station.thresholds[levels[levelIndex]];
+    const level = levels[levelIndex];
+    const threshold = station.thresholds[level];
     const days = station.years[year];
     const { peak, peakIndex } = annual[stationIndex][levelIndex][year - data.firstYear];
-    element("daily-context").textContent = `${station.name} / ${feet(threshold)} ft above MHHW`;
-    element("daily-title").textContent = `Inside ${year}`;
+    element("daily-title").textContent = `Highest water level each day, ${station.name}, ${year}`;
+    element("daily-context").textContent = `Colors compare each day’s highest reading with the ${level} flood threshold (${feet(threshold)} ft relative to MHHW).`;
+    element("legend-threshold").textContent = `${level} threshold`;
     element("daily-lead").textContent = peak === null
       ? "There are no complete days in the selected year."
       : `The highest measured day reached ${feet(peak)} ft relative to local MHHW on ${dateLabel(dayAt(year, peakIndex))}. Select a day to look closer.`;
@@ -188,7 +194,7 @@ function init(data) {
       return `${current ? `<line class="week-focus" x1="${x}" x2="${x}" y1="6" y2="77"/>` : ""}${point}
         <text x="${x}" y="95" text-anchor="middle">${date.getUTCDate()}</text>`;
     }).join("");
-    element("week").innerHTML = `<p>Daily peaks around this date</p>
+    element("week").innerHTML = `<p>Daily peaks around the selected date. The dashed line marks the ${feet(threshold)} ft ${levels[state.levelIndex]} flood threshold.</p>
       <svg viewBox="0 0 250 102" role="img" aria-label="Seven-day context. The center is the selected date. The dashed line marks the ${feet(threshold)}-foot threshold.">
         <line class="week-threshold" x1="5" x2="245" y1="${y(threshold)}" y2="${y(threshold)}"/>
         ${segments}${points}
